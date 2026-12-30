@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -29,8 +32,19 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
+      - name: Copy APK with clear name
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/noor-al-tariq.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: noor-al-tariq-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/noor-al-tariq.apk
+
+      - name: Publish direct download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: نور الطريق v1.0.0
+          body: اضغط على noor-al-tariq.apk بالأسفل لتحميل التطبيق وتثبيته مباشرة على هاتفك.
+          files: build/app/outputs/flutter-apk/noor-al-tariq.apk
